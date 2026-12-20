@@ -7,6 +7,7 @@ import { researchBrand } from "../bot/lib/research";
 const root = fileURLToPath(new URL(".", import.meta.url));
 const port = Number(process.env.PORT ?? "4780");
 const host = process.env.HOST ?? "127.0.0.1";
+const basePath = "/promo";
 
 const hits = new Map<string, number[]>();
 
@@ -25,7 +26,20 @@ function send(res: ServerResponse, status: number, body: string, type: string): 
 }
 
 function clientIp(req: IncomingMessage): string {
-  return req.socket.remoteAddress ?? "unknown";
+  const remote = req.socket.remoteAddress ?? "unknown";
+  if (remote === "127.0.0.1" || remote === "::1" || remote === ":ffff:127.0.0.1") {
+    const forwarded = req.headers["x-forwarded-for"];
+    const first = Array.isArray(forwarded) ? forwarded[0] : forwarded?.split(",")[0];
+    const ip = first?.trim();
+    if (ip) return ip;
+  }
+  return remote;
+}
+
+function stripBase(pathname: string): string {
+  if (pathname === basePath || pathname === `${basePath}/`) return "/";
+  if (pathname.startsWith(`${basePath}/`)) return pathname.slice(basePath.length) || "/";
+  return pathname;
 }
 
 function allow(ip: string): boolean {
@@ -70,11 +84,17 @@ async function serveStatic(pathname: string, res: ServerResponse): Promise<void>
 const server = createServer(async (req, res) => {
   try {
     const url = new URL(req.url ?? "/", `http://${host}:${port}`);
-    if (req.method === "GET" && url.pathname === "/api/health") {
+    if (req.method === "GET" && url.pathname === basePath) {
+      res.writeHead(302, { location: `${basePath}/`, "cache-control": "no-store" });
+      res.end();
+      return;
+    }
+    const pathname = stripBase(url.pathname);
+    if (req.method === "GET" && pathname === "/api/health") {
       send(res, 200, JSON.stringify({ ok: true }), "application/json; charset=utf-8");
       return;
     }
-    if (req.method === "POST" && url.pathname === "/api/research") {
+    if (req.method === "POST" && pathname === "/api/research") {
       if (!allow(clientIp(req))) {
         send(
           res,
@@ -107,7 +127,7 @@ const server = createServer(async (req, res) => {
       return;
     }
     if (req.method === "GET") {
-      await serveStatic(url.pathname, res);
+      await serveStatic(pathname, res);
       return;
     }
     send(res, 405, "Method not allowed", "text/plain; charset=utf-8");
@@ -117,5 +137,6 @@ const server = createServer(async (req, res) => {
 });
 
 server.listen(port, host, () => {
-  console.log(`dashboard http://${host}:${port}`);
+  console.log(`dashboard http://${host}:${port}/`);
+  console.log(`dashboard http://${host}:${port}${basePath}/`);
 });

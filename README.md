@@ -8,4 +8,4 @@ npm install
 npm run dashboard
 ```
 
-打开 http://127.0.0.1:4780 。
+打开 http://127.0.0.1:4780/ 或 http://127.0.0.1:4780/promo/ 。

@@ -39,7 +39,7 @@ form.addEventListener("submit", async (event) => {
   resultsEl.replaceChildren();
 
   try {
-    const response = await fetch("/api/research", {
+    const response = await fetch("api/research", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ brand, asin, sku, promoCode }),
