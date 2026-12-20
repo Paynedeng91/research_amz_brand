@@ -9,6 +9,11 @@ const STATUS_LABEL = {
   unavailable: "未能完成公开检索",
 };
 
+const FILTERS = ["found", "none", "unavailable"];
+
+let currentReport = null;
+let selectedFilter = null;
+
 const GROUP_LABEL = {
   core: "原有平台",
   community: "优惠聚合与社区",
@@ -54,7 +59,17 @@ form.addEventListener("submit", async (event) => {
 });
 
 function render(report) {
+  currentReport = report;
+  selectedFilter = null;
+  paintResults();
+}
+
+function paintResults() {
+  const report = currentReport;
+  if (!report) return;
   resultsEl.hidden = false;
+  resultsEl.replaceChildren();
+
   const summary = document.createElement("div");
   summary.className = "summary";
   const found = report.platforms.filter((item) => item.status === "found").length;
@@ -64,19 +79,69 @@ function render(report) {
     pill(`检索时间 ${formatTime(report.searchedAt)}`),
   );
   resultsEl.append(summary);
+  resultsEl.append(renderFilters(report.platforms));
 
-  let currentGroup = "";
-  for (const platform of report.platforms) {
-    const group = platform.group || "core";
-    if (group !== currentGroup) {
-      currentGroup = group;
-      const heading = document.createElement("h2");
-      heading.className = "group";
-      heading.textContent = GROUP_LABEL[group] || group;
-      resultsEl.append(heading);
+  const visible = selectedFilter
+    ? report.platforms.filter((item) => item.status === selectedFilter)
+    : report.platforms;
+
+  const list = document.createElement("div");
+  list.id = "result-list";
+  if (!visible.length) {
+    const empty = document.createElement("p");
+    empty.className = "empty";
+    empty.textContent = "这一类没有站点结果。";
+    list.append(empty);
+  } else {
+    let currentGroup = "";
+    for (const platform of visible) {
+      const group = platform.group || "core";
+      if (group !== currentGroup) {
+        currentGroup = group;
+        const heading = document.createElement("h2");
+        heading.className = "group";
+        heading.textContent = GROUP_LABEL[group] || group;
+        list.append(heading);
+      }
+      list.append(renderPlatform(platform));
     }
-    resultsEl.append(renderPlatform(platform));
   }
+  resultsEl.append(list);
+}
+
+function renderFilters(platforms) {
+  const wrap = document.createElement("div");
+  wrap.className = "filters";
+  wrap.setAttribute("role", "group");
+  wrap.setAttribute("aria-label", "按检索结果分类");
+
+  const all = document.createElement("button");
+  all.type = "button";
+  all.className = "filter-card";
+  all.dataset.filter = "all";
+  all.setAttribute("aria-pressed", selectedFilter ? "false" : "true");
+  all.textContent = `全部(${platforms.length})`;
+  all.addEventListener("click", () => {
+    selectedFilter = null;
+    paintResults();
+  });
+  wrap.append(all);
+
+  for (const status of FILTERS) {
+    const count = platforms.filter((item) => item.status === status).length;
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = `filter-card ${status}`;
+    card.dataset.filter = status;
+    card.setAttribute("aria-pressed", selectedFilter === status ? "true" : "false");
+    card.textContent = `${STATUS_LABEL[status]}(${count})`;
+    card.addEventListener("click", () => {
+      selectedFilter = selectedFilter === status ? null : status;
+      paintResults();
+    });
+    wrap.append(card);
+  }
+  return wrap;
 }
 
 function renderPlatform(platform) {
