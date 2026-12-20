@@ -1,6 +1,18 @@
 # 站外促销调研
 
-输入品牌名，检索 Facebook、Google、YouTube、Reddit、Slickdeals 和其他优惠站上的公开促销痕迹。
+输入品牌名，检索公开网页上的促销痕迹。
+
+原有平台：Facebook、Google、YouTube、Reddit、Slickdeals、其他优惠站。
+
+优惠聚合与社区：DealNews、Brad's Deals、Ben's Bargains、Dealigg、FatWallet、Woot、Reddit r/deals、r/buildapcsales、r/frugal。
+
+优惠券与返现：RetailMeNot、Coupons.com、Honey、Rakuten、Ibotta、Capital One Shopping、CouponFollow、Dealspotr。
+
+品类与编辑推荐：Hip2Save、Krazy Coupon Lady、9to5Toys、TechBargains、The Verge、CNET、Wirecutter、Groupon。
+
+价格追踪单独列出，并标明为 Amazon 价格历史，不是站外促销痕迹：CamelCamelCamel、Keepa。
+
+FatWallet 若已跳转到 Rakuten，看板会写明没有独立的公开站点。某个站点检索失败或被拦截、并且公开资讯也没有记录时，卡片会显示「未能完成公开检索」和拦截原因。站点可以检索但没有该品牌记录时，显示「无公开记录」。卡片不会留空白。
 
 ## 打开看板
 

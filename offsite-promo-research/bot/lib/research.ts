@@ -5,6 +5,33 @@ export const PLATFORMS = [
   "reddit",
   "slickdeals",
   "deals",
+  "dealnews",
+  "bradsdeals",
+  "bensbargains",
+  "dealigg",
+  "fatwallet",
+  "woot",
+  "reddit-deals",
+  "reddit-buildapcsales",
+  "reddit-frugal",
+  "retailmenot",
+  "coupons-com",
+  "honey",
+  "rakuten",
+  "ibotta",
+  "capital-one-shopping",
+  "couponfollow",
+  "dealspotr",
+  "hip2save",
+  "krazy-coupon-lady",
+  "9to5toys",
+  "techbargains",
+  "verge",
+  "cnet",
+  "wirecutter",
+  "groupon",
+  "camelcamelcamel",
+  "keepa",
 ] as const;
 
 export type PlatformId = (typeof PLATFORMS)[number];
@@ -27,9 +54,13 @@ export type PromoTrace = {
 
 export type PlatformStatus = "found" | "none" | "unavailable";
 
+export type PlatformGroup = "core" | "community" | "coupon" | "editorial" | "price";
+
 export type PlatformResult = {
   platform: PlatformId;
   label: string;
+  group: PlatformGroup;
+  kind: "promo" | "price-history";
   status: PlatformStatus;
   query: string;
   traces: PromoTrace[];
@@ -46,16 +77,43 @@ export type ResearchReport = {
   platforms: PlatformResult[];
 };
 
-const PLATFORM_LABEL: Record<PlatformId, string> = {
+export const PLATFORM_LABEL: Record<PlatformId, string> = {
   facebook: "Facebook",
   google: "Google",
   youtube: "YouTube",
   reddit: "Reddit",
   slickdeals: "Slickdeals",
   deals: "其他优惠站",
+  dealnews: "DealNews",
+  bradsdeals: "Brad's Deals",
+  bensbargains: "Ben's Bargains",
+  dealigg: "Dealigg",
+  fatwallet: "FatWallet",
+  woot: "Woot",
+  "reddit-deals": "Reddit r/deals",
+  "reddit-buildapcsales": "Reddit r/buildapcsales",
+  "reddit-frugal": "Reddit r/frugal",
+  retailmenot: "RetailMeNot",
+  "coupons-com": "Coupons.com",
+  honey: "Honey",
+  rakuten: "Rakuten",
+  ibotta: "Ibotta",
+  "capital-one-shopping": "Capital One Shopping",
+  couponfollow: "CouponFollow",
+  dealspotr: "Dealspotr",
+  hip2save: "Hip2Save",
+  "krazy-coupon-lady": "Krazy Coupon Lady",
+  "9to5toys": "9to5Toys",
+  techbargains: "TechBargains",
+  verge: "The Verge",
+  cnet: "CNET",
+  wirecutter: "Wirecutter",
+  groupon: "Groupon",
+  camelcamelcamel: "CamelCamelCamel（Amazon 价格历史）",
+  keepa: "Keepa（Amazon 价格历史）",
 };
 
-const ALLOWED_HOSTS = new Set([
+export const ALLOWED_HOSTS = new Set([
   "news.google.com",
   "www.youtube.com",
   "youtube.com",
@@ -66,6 +124,53 @@ const ALLOWED_HOSTS = new Set([
   "www.bing.com",
   "couponfollow.com",
   "www.couponfollow.com",
+  "www.dealnews.com",
+  "dealnews.com",
+  "www.bradsdeals.com",
+  "bradsdeals.com",
+  "bensbargains.com",
+  "www.bensbargains.com",
+  "www.dealigg.com",
+  "dealigg.com",
+  "www.fatwallet.com",
+  "fatwallet.com",
+  "www.woot.com",
+  "woot.com",
+  "www.retailmenot.com",
+  "retailmenot.com",
+  "www.coupons.com",
+  "coupons.com",
+  "www.joinhoney.com",
+  "joinhoney.com",
+  "www.rakuten.com",
+  "rakuten.com",
+  "www.ibotta.com",
+  "ibotta.com",
+  "home.ibotta.com",
+  "capitaloneshopping.com",
+  "www.capitaloneshopping.com",
+  "dealspotr.com",
+  "www.dealspotr.com",
+  "hip2save.com",
+  "www.hip2save.com",
+  "thekrazycouponlady.com",
+  "www.thekrazycouponlady.com",
+  "9to5toys.com",
+  "www.9to5toys.com",
+  "www.techbargains.com",
+  "techbargains.com",
+  "www.theverge.com",
+  "theverge.com",
+  "www.cnet.com",
+  "cnet.com",
+  "www.nytimes.com",
+  "nytimes.com",
+  "www.groupon.com",
+  "groupon.com",
+  "camelcamelcamel.com",
+  "www.camelcamelcamel.com",
+  "keepa.com",
+  "www.keepa.com",
 ]);
 
 const USER_AGENT =
@@ -93,7 +198,7 @@ const CODE_STOP = new Set([
   "ANKER",
 ]);
 
-type FetchResult = {
+export type FetchResult = {
   ok: boolean;
   status: number;
   text: string;
@@ -146,6 +251,10 @@ export async function searchPlatform(
       return searchSlickdeals(input);
     case "deals":
       return searchDeals(input);
+    default: {
+      const { searchAddedSite } = await import("./sites");
+      return searchAddedSite(platform, input);
+    }
   }
 }
 
@@ -162,13 +271,13 @@ function optionalText(value: string | undefined, max: number): string | undefine
   return cleaned ? cleaned : undefined;
 }
 
-function queryParts(input: ResearchInput, extra?: string): string {
+export function queryParts(input: ResearchInput, extra?: string): string {
   return [input.brand, input.asin, input.sku, input.promoCode, extra]
     .filter((part): part is string => Boolean(part))
     .join(" ");
 }
 
-function mentions(haystack: string, needle: string): boolean {
+export function mentions(haystack: string, needle: string): boolean {
   const compactHay = haystack.toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff]+/g, "");
   const compactNeedle = needle.toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff]+/g, "");
   if (!compactNeedle) return false;
@@ -190,7 +299,7 @@ function matchesQuery(text: string, input: ResearchInput): boolean {
   return extras.some((part) => mentions(text, part)) || mentions(text, input.brand);
 }
 
-function extractCodes(text: string): string[] {
+export function extractCodes(text: string): string[] {
   const found = new Set<string>();
   const patterns = [
     /(?:promo\s*code|coupon\s*code|discount\s*code|优惠码|折扣码)\s*[:#]?\s*([A-Za-z0-9][A-Za-z0-9_-]{3,23})/gi,
@@ -209,12 +318,12 @@ function extractCodes(text: string): string[] {
   return [...found].slice(0, 8);
 }
 
-function clip(text: string, max = 240): string {
+export function clip(text: string, max = 240): string {
   const cleaned = decodeEntities(text).replace(/\s+/g, " ").trim();
   return cleaned.length > max ? `${cleaned.slice(0, max - 1)}…` : cleaned;
 }
 
-function decodeEntities(text: string): string {
+export function decodeEntities(text: string): string {
   return text
     .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
     .replace(/<[^>]+>/g, " ")
@@ -238,7 +347,7 @@ function isoDate(value: string | null | undefined): string | null {
   return parsed.toISOString().slice(0, 10);
 }
 
-function safeHttpUrl(value: string): string | null {
+export function safeHttpUrl(value: string): string | null {
   try {
     const url = new URL(value, "https://slickdeals.net");
     if (url.protocol !== "https:" && url.protocol !== "http:") return null;
@@ -248,7 +357,7 @@ function safeHttpUrl(value: string): string | null {
   }
 }
 
-async function fetchPublic(url: string, accept: string): Promise<FetchResult> {
+export async function fetchPublic(url: string, accept: string): Promise<FetchResult> {
   const parsed = new URL(url);
   if (!ALLOWED_HOSTS.has(parsed.hostname)) {
     throw new Error(`blocked host ${parsed.hostname}`);
@@ -283,6 +392,8 @@ function result(
   return {
     platform,
     label: PLATFORM_LABEL[platform],
+    group: "core",
+    kind: "promo",
     status: resolved,
     query,
     traces,
@@ -295,7 +406,7 @@ function unavailable(platform: PlatformId, query: string, note: string): Platfor
   return result(platform, query, [], note, "unavailable");
 }
 
-function parseRssItems(xml: string): Array<{
+export function parseRssItems(xml: string): Array<{
   title: string;
   link: string;
   date: string | null;

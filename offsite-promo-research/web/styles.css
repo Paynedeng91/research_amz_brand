@@ -89,6 +89,11 @@ button:disabled { opacity: 0.6; cursor: wait; }
   font-size: 13px;
 }
 
+.group {
+  margin: 22px 0 10px;
+  font-size: 18px;
+}
+
 .platform {
   background: var(--card);
   border: 1px solid var(--line);

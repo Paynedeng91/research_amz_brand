@@ -9,6 +9,14 @@ const STATUS_LABEL = {
   unavailable: "未能完成公开检索",
 };
 
+const GROUP_LABEL = {
+  core: "原有平台",
+  community: "优惠聚合与社区",
+  coupon: "优惠券与返现",
+  editorial: "品类与编辑推荐",
+  price: "Amazon 价格历史",
+};
+
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   const brand = document.querySelector("#brand").value.trim();
@@ -57,7 +65,16 @@ function render(report) {
   );
   resultsEl.append(summary);
 
+  let currentGroup = "";
   for (const platform of report.platforms) {
+    const group = platform.group || "core";
+    if (group !== currentGroup) {
+      currentGroup = group;
+      const heading = document.createElement("h2");
+      heading.className = "group";
+      heading.textContent = GROUP_LABEL[group] || group;
+      resultsEl.append(heading);
+    }
     resultsEl.append(renderPlatform(platform));
   }
 }
@@ -72,7 +89,10 @@ function renderPlatform(platform) {
   name.textContent = platform.label;
   const badge = document.createElement("span");
   badge.className = `badge ${platform.status}`;
-  badge.textContent = STATUS_LABEL[platform.status] || platform.status;
+  badge.textContent =
+    platform.kind === "price-history" && platform.status === "found"
+      ? "发现价格历史"
+      : STATUS_LABEL[platform.status] || platform.status;
   heading.append(name, badge);
   card.append(heading);
 
