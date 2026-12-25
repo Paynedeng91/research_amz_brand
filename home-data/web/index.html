@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>家庭数据管理</title>
+  <link rel="stylesheet" href="/home/assets/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">家庭数据管理</p>
+      <h1>家庭日常与娱乐</h1>
+    </div>
+    <div class="topbar-actions">
+      <span id="current-user" class="user-chip"></span>
+      <button id="logout-btn" type="button" class="ghost">退出登录</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel" data-section="menus">
+      <div class="panel-head">
+        <h2>家庭日常菜单</h2>
+        <button type="button" class="add-btn" data-open="menus">新增菜单</button>
+      </div>
+      <div class="item-list" id="list-menus"></div>
+    </section>
+
+    <section class="panel" data-section="entertainment">
+      <div class="panel-head">
+        <h2>娱乐项目</h2>
+        <button type="button" class="add-btn" data-open="entertainment">新增项目</button>
+      </div>
+      <div class="item-list" id="list-entertainment"></div>
+    </section>
+  </main>
+
+  <dialog id="editor">
+    <form id="editor-form" method="dialog">
+      <h3 id="editor-title">新增</h3>
+      <input type="hidden" id="editor-section">
+      <input type="hidden" id="editor-id">
+      <label>
+        <span id="title-label">菜单</span>
+        <input id="editor-title-input" maxlength="80" required>
+      </label>
+      <label>
+        说明
+        <textarea id="editor-description" maxlength="2000" rows="4"></textarea>
+      </label>
+      <label>
+        图片
+        <input id="editor-image" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
+      </label>
+      <p id="editor-image-hint" class="hint">新增时必须上传图片。编辑时可不换图。</p>
+      <p id="editor-error" class="error" hidden></p>
+      <div class="dialog-actions">
+        <button type="button" id="editor-cancel" class="ghost">取消</button>
+        <button type="submit">保存</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/home/assets/app.js"></script>
+</body>
+</html>

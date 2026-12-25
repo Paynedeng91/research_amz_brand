@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>登录 · 家庭数据管理</title>
+  <link rel="stylesheet" href="/home/assets/styles.css">
+</head>
+<body class="login-body">
+  <main class="login-card">
+    <p class="eyebrow">家庭数据管理</p>
+    <h1>请先登录</h1>
+    <p class="lead">登录后可以管理家庭日常菜单和娱乐项目。</p>
+    <form id="login-form">
+      <label>
+        用户名
+        <input id="username" name="username" autocomplete="username" required>
+      </label>
+      <label>
+        密码
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+      </label>
+      <p id="login-error" class="error" hidden></p>
+      <button type="submit">登录</button>
+    </form>
+  </main>
+  <script src="/home/assets/login.js"></script>
+</body>
+</html>
